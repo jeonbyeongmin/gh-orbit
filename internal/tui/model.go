@@ -911,10 +911,10 @@ func (m Model) enterLocalChangesDiff() (tea.Model, tea.Cmd) {
 // Unstaged via Add / RestoreStaged.
 func (m Model) handleLocalChangesTreeKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "down":
+	case "down", "j":
 		m.localChanges.MoveCursor(1)
 		return m, nil
-	case "up":
+	case "up", "k":
 		m.localChanges.MoveCursor(-1)
 		return m, nil
 	case "g":

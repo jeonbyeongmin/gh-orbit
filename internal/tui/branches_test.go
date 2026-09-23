@@ -196,3 +196,22 @@ func TestBranchesModalRenderHEADMarker(t *testing.T) {
 		t.Errorf("modal view missing non-HEAD branch: %q", inner)
 	}
 }
+
+func TestBranchesModalJKNavigate(t *testing.T) {
+	m := initSized(t)
+	m = seedRefs(t, m, []git.Ref{
+		{ShortName: "main", Kind: git.RefKindLocal, IsHead: true},
+		{ShortName: "feat/a", Kind: git.RefKindLocal},
+		{ShortName: "feat/b", Kind: git.RefKindLocal},
+	})
+	m, _ = pressRune(t, m, 'b') // opens at HEAD (cursor=0)
+
+	m, _ = pressRune(t, m, 'j')
+	if m.branchesModal.cursor != 1 {
+		t.Errorf("after 'j': cursor = %d, want 1", m.branchesModal.cursor)
+	}
+	m, _ = pressRune(t, m, 'k')
+	if m.branchesModal.cursor != 0 {
+		t.Errorf("after 'k': cursor = %d, want 0", m.branchesModal.cursor)
+	}
+}

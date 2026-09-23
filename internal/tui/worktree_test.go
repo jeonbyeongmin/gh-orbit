@@ -864,3 +864,32 @@ func TestWatchedChangeCurrent(t *testing.T) {
 		t.Errorf("expected non-nil cmd")
 	}
 }
+
+func TestWorktreeModalJKNavigate(t *testing.T) {
+	m := New()
+	updated, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+	m = updated.(Model)
+	m.workdir = "/r/main"
+	m.refs.SetWorktrees([]git.Worktree{
+		{Path: "/r/main", Branch: "main", IsMain: true},
+		{Path: "/r/feat", Branch: "feat"},
+	}, "/r/main")
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyTab})
+	m = updated.(Model)
+	if m.worktreesModal.cursor != 0 {
+		t.Fatalf("initial cursor = %d, want 0", m.worktreesModal.cursor)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = updated.(Model)
+	if m.worktreesModal.cursor != 1 {
+		t.Errorf("after 'j': cursor = %d, want 1", m.worktreesModal.cursor)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = updated.(Model)
+	if m.worktreesModal.cursor != 0 {
+		t.Errorf("after 'k': cursor = %d, want 0", m.worktreesModal.cursor)
+	}
+}

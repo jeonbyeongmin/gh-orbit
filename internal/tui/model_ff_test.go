@@ -351,6 +351,28 @@ func TestBranchPickerArrowMovesCursorWithinClamp(t *testing.T) {
 	}
 }
 
+func TestBranchPickerJKMovesCursor(t *testing.T) {
+	m := New()
+	updated, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+	m = updated.(Model)
+	m.mode = viewModeBranchPicker
+	m.branchPicker = branchPickerState{
+		candidates: []string{"a", "b", "c"},
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = updated.(Model)
+	if m.branchPicker.cursor != 1 {
+		t.Errorf("after 'j': cursor = %d, want 1", m.branchPicker.cursor)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = updated.(Model)
+	if m.branchPicker.cursor != 0 {
+		t.Errorf("after 'k': cursor = %d, want 0", m.branchPicker.cursor)
+	}
+}
+
 func TestFFSucceededReloadsAndJumpsHEAD(t *testing.T) {
 	m := New()
 	updated, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 30})

@@ -1089,3 +1089,36 @@ func TestGraphModelCaptureHeadRowFromDecoration(t *testing.T) {
 		t.Errorf("second-batch HEAD must not overwrite first-batch capture; got index=%d", g2.headRowIndex)
 	}
 }
+
+func TestGraphModelJKNavigation(t *testing.T) {
+	g := newGraphModel()
+	g.SetSize(80, 10)
+	now := time.Now()
+
+	g, _ = g.Update(commitsAppendedMsg{
+		reqID: 1, done: true,
+		rows: []graphRow{
+			{commit: git.Commit{Hash: "aaa1111", Subject: "1", AuthorTime: now}},
+			{commit: git.Commit{Hash: "bbb2222", Subject: "2", AuthorTime: now}},
+			{commit: git.Commit{Hash: "ccc3333", Subject: "3", AuthorTime: now}},
+		},
+	})
+	if g.list.Index() != 0 {
+		t.Fatalf("initial cursor = %d, want 0", g.list.Index())
+	}
+
+	// 'j' moves down
+	g, _ = g.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	if g.list.Index() != 1 {
+		t.Fatalf("cursor after 'j' = %d, want 1", g.list.Index())
+	}
+	if !g.userHasMoved {
+		t.Fatal("userHasMoved should be true after 'j' keypress")
+	}
+
+	// 'k' moves up
+	g, _ = g.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	if g.list.Index() != 0 {
+		t.Fatalf("cursor after 'k' = %d, want 0", g.list.Index())
+	}
+}

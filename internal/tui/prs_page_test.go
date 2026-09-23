@@ -327,3 +327,21 @@ func TestWindowFocusToggle(t *testing.T) {
 		t.Error("FocusMsg should set windowFocused")
 	}
 }
+
+func TestPRsPageJKNavigate(t *testing.T) {
+	m := initSized(t)
+	m.prList = samplePRs()
+	m, _ = m.enterPRsPage()
+	if m.prsPage.cursor != 0 {
+		t.Fatalf("open cursor = %d, want 0", m.prsPage.cursor)
+	}
+
+	m, _ = pressRune(t, m, 'j')
+	if m.prsPage.cursor != 1 {
+		t.Errorf("after 'j': cursor = %d, want 1", m.prsPage.cursor)
+	}
+	m, _ = pressRune(t, m, 'k')
+	if m.prsPage.cursor != 0 {
+		t.Errorf("after 'k': cursor = %d, want 0", m.prsPage.cursor)
+	}
+}

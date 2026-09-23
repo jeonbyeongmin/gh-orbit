@@ -129,7 +129,7 @@ func (m Model) handleDiffWindowKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.cycleDiffPage(true)
 	case "ctrl+c":
 		return m.handleCtrlC()
-	case "down", "up", "pgdown", "pgup":
+	case "down", "up", "j", "k", "pgdown", "pgup":
 		return m, m.diff.ScrollPatch(msg)
 	case "]":
 		m.diff.MoveHunk(1)
@@ -268,13 +268,13 @@ func (m Model) handleWorktreeRemoveConfirmKey(msg tea.KeyMsg) (tea.Model, tea.Cm
 
 func (m Model) handleBranchPickerKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "down":
+	case "down", "j":
 		if m.branchPicker.cursor < len(m.branchPicker.candidates)-1 {
 			m.branchPicker.cursor++
 			m.branchPicker.scrollIntoView(branchPickerVisibleRows(m.height, len(m.branchPicker.candidates)))
 		}
 		return m, nil
-	case "up":
+	case "up", "k":
 		if m.branchPicker.cursor > 0 {
 			m.branchPicker.cursor--
 			m.branchPicker.scrollIntoView(branchPickerVisibleRows(m.height, len(m.branchPicker.candidates)))
@@ -336,9 +336,9 @@ func (m Model) handleRefDeleteConfirmKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handleBranchesModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "down":
+	case "down", "j":
 		return m.branchesModalMoveCursor(1), nil
-	case "up":
+	case "up", "k":
 		return m.branchesModalMoveCursor(-1), nil
 	case "d":
 		return m.beginBranchesModalDelete()
@@ -354,9 +354,9 @@ func (m Model) handleBranchesModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handleWorktreesModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "down":
+	case "down", "j":
 		return m.worktreesModalMoveCursor(1), nil
-	case "up":
+	case "up", "k":
 		return m.worktreesModalMoveCursor(-1), nil
 	case " ", "space":
 		// `space` switches to the cursor worktree — the action `enter`
@@ -393,9 +393,9 @@ func (m Model) handleWorktreesModalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handlePRsPageKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "down":
+	case "down", "j":
 		return m.prsPageMoveCursor(1), nil
-	case "up":
+	case "up", "k":
 		return m.prsPageMoveCursor(-1), nil
 	case "enter":
 		// Open the cursor PR on GitHub in the browser.
@@ -455,9 +455,9 @@ func (m Model) handleMergeConfirmKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handlePRChecksKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "down":
+	case "down", "j":
 		return m.prChecksMoveCursor(1), nil
-	case "up":
+	case "up", "k":
 		return m.prChecksMoveCursor(-1), nil
 	case "enter":
 		// Open the cursor check's log in the browser.

@@ -125,10 +125,9 @@ type localChangesModel struct {
 
 func newLocalChangesModel() localChangesModel {
 	vp := viewport.New(0, 0)
-	// Scroll is arrow-only — the j/k vim bindings were dropped, so override
-	// viewport's default Up/Down (which include k/j).
-	vp.KeyMap.Up = key.NewBinding(key.WithKeys("up"))
-	vp.KeyMap.Down = key.NewBinding(key.WithKeys("down"))
+	// Scroll supports arrows and vim j/k bindings.
+	vp.KeyMap.Up = key.NewBinding(key.WithKeys("up", "k"))
+	vp.KeyMap.Down = key.NewBinding(key.WithKeys("down", "j"))
 	return localChangesModel{diff: vp}
 }
 

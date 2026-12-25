@@ -133,7 +133,7 @@ Reviewing happens on GitHub; gh-orbit jumps you there, and lands the PR from the
 
 | Key | Where | Action |
 | --- | --- | --- |
-| `↑` / `↓` · `g` / `G` | graph | navigate · jump to top / bottom |
+| `↑` / `↓` (`j` / `k`) · `g` / `G` | graph | navigate · jump to top / bottom |
 | `space` | graph | checkout / fast-forward / detach |
 | `→` | graph | open the full-screen patch overlay |
 | `enter` | graph | open the cursor row's open PR on the web |

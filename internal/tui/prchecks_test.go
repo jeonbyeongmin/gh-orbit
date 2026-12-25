@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -117,5 +118,25 @@ func TestPRChecksEnterNoURLReports(t *testing.T) {
 	}
 	if !strings.Contains(m.status, "legacy") {
 		t.Errorf("status = %q, want a no-URL message naming the check", m.status)
+	}
+}
+
+func TestPRChecksJKNavigate(t *testing.T) {
+	m := initSized(t)
+	m, _ = m.beginPRChecksFor(checksPR())
+	if m.prChecks.cursor != 0 {
+		t.Fatalf("initial cursor = %d, want 0", m.prChecks.cursor)
+	}
+
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = updated.(Model)
+	if m.prChecks.cursor != 1 {
+		t.Errorf("after 'j': cursor = %d, want 1", m.prChecks.cursor)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = updated.(Model)
+	if m.prChecks.cursor != 0 {
+		t.Errorf("after 'k': cursor = %d, want 0", m.prChecks.cursor)
 	}
 }

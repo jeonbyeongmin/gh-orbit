@@ -432,10 +432,9 @@ func newGraphModel() graphModel {
 	// bindings also frees `d` so its handleNormalKey case can retire.
 	l.KeyMap.PrevPage = key.NewBinding(key.WithKeys("[", "pgup"))
 	l.KeyMap.NextPage = key.NewBinding(key.WithKeys("]", "pgdown"))
-	// Cursor movement is arrow-only — the j/k vim bindings were dropped, so
-	// override list's default CursorUp/CursorDown (which include k/j).
-	l.KeyMap.CursorUp = key.NewBinding(key.WithKeys("up"))
-	l.KeyMap.CursorDown = key.NewBinding(key.WithKeys("down"))
+	// Cursor movement supports arrow keys and vim j/k bindings.
+	l.KeyMap.CursorUp = key.NewBinding(key.WithKeys("up", "k"))
+	l.KeyMap.CursorDown = key.NewBinding(key.WithKeys("down", "j"))
 	return graphModel{list: l, delegate: d, headRowIndex: -1}
 }
 

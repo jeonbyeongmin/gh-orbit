@@ -544,3 +544,58 @@ func TestLocalChangesTreeViewEmptyHasPlaceholder(t *testing.T) {
 		t.Fatalf("expected placeholder, got %q", out)
 	}
 }
+
+func TestLocalChangesTreeMovesWithJK(t *testing.T) {
+	m := New()
+	m.mode = viewModeLocalChanges
+	m.localChanges.SetFocus(paneLCTree)
+	m.localChanges.ApplyStatusLoaded([]git.StatusEntry{
+		{Path: "a.txt", WorktreeState: 'M'},
+		{Path: "b.txt", WorktreeState: 'M'},
+		{Path: "c.txt", WorktreeState: 'M'},
+	})
+
+	if m.localChanges.cursor != 0 {
+		t.Fatalf("initial cursor = %d, want 0", m.localChanges.cursor)
+	}
+
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = updated.(Model)
+	if m.localChanges.cursor != 1 {
+		t.Errorf("after 'j': cursor = %d, want 1", m.localChanges.cursor)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = updated.(Model)
+	if m.localChanges.cursor != 0 {
+		t.Errorf("after 'k': cursor = %d, want 0", m.localChanges.cursor)
+	}
+}
+
+func TestLocalChangesDiffScrollsWithJK(t *testing.T) {
+	m := New()
+	updated, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 10})
+	m = updated.(Model)
+	m.mode = viewModeLocalChanges
+	m.localChanges.SetFocus(paneLCDiff)
+	m.localChanges.SetSize(30, 8, 80, 5)
+	longDiff := strings.Repeat("+diff line\n", 50)
+	m.localChanges.diffReqID = 1
+	m.localChanges.ApplyDiffLoaded(1, longDiff)
+
+	if m.localChanges.diff.YOffset != 0 {
+		t.Fatalf("initial YOffset = %d, want 0", m.localChanges.diff.YOffset)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = updated.(Model)
+	if m.localChanges.diff.YOffset != 1 {
+		t.Errorf("after 'j': YOffset = %d, want 1", m.localChanges.diff.YOffset)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = updated.(Model)
+	if m.localChanges.diff.YOffset != 0 {
+		t.Errorf("after 'k': YOffset = %d, want 0", m.localChanges.diff.YOffset)
+	}
+}

@@ -3,6 +3,8 @@ package tui
 import (
 	"strings"
 	"testing"
+
+	tea "github.com/charmbracelet/bubbletea"
 )
 
 func TestDiffPatchLoadedFlowsThroughViewport(t *testing.T) {
@@ -345,5 +347,32 @@ func TestDiffClosePatchResetsFiles(t *testing.T) {
 	}
 	if d.activeFile != -1 {
 		t.Errorf("ClosePatch must reset activeFile, got %d", d.activeFile)
+	}
+}
+
+func TestDiffOverlayScrollsWithJK(t *testing.T) {
+	m := New()
+	updated, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 10})
+	m = updated.(Model)
+	m.mode = viewModeDiffWindow
+	m.diff.SetPatchViewportSize(120, 5)
+	m.diff.BeginPatchLoad("abc", 1)
+	longPatch := strings.Repeat("diff line\n", 50)
+	m.diff.ApplyPatchLoaded(1, "abc", longPatch)
+
+	if m.diff.viewport.YOffset != 0 {
+		t.Fatalf("initial YOffset = %d, want 0", m.diff.viewport.YOffset)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	m = updated.(Model)
+	if m.diff.viewport.YOffset != 1 {
+		t.Errorf("after 'j': YOffset = %d, want 1", m.diff.viewport.YOffset)
+	}
+
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
+	m = updated.(Model)
+	if m.diff.viewport.YOffset != 0 {
+		t.Errorf("after 'k': YOffset = %d, want 0", m.diff.viewport.YOffset)
 	}
 }
